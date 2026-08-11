@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Alex Kinyua — Data Scientist & Geospatial Analyst</title>
-<meta name="description" content="Alex Kinyua — Data Scientist, GIS & Geospatial Analyst, and Researcher based in Chuka, Kenya.">
+<meta name="description" content="Alex Kinyua — Data Scientist, GIS & Geospatial Analyst, and Researcher based in Nairobi, Kenya.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -77,9 +77,10 @@
 
   /* ---------- buttons ---------- */
   .btn{
+    appearance:none;-webkit-appearance:none;
     display:inline-flex;align-items:center;gap:9px;
     font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.04em;
-    padding:14px 24px;border:1px solid transparent;cursor:pointer;
+    padding:14px 24px;border:1px solid transparent;cursor:pointer;margin:0;
     transition:transform .25s var(--ease),background .25s,border-color .25s,color .25s;
     white-space:nowrap;
   }
@@ -281,13 +282,44 @@
 
   footer{border-top:1px solid var(--border);padding:36px 0;}
   .footer-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--text-faint);}
+
+  /* ================= CV MODAL (view-only) ================= */
+  .cv-modal{
+    position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+    padding:38px 20px;background:rgba(6,8,11,.82);backdrop-filter:blur(6px);
+    opacity:0;pointer-events:none;transition:opacity .3s var(--ease);
+  }
+  .cv-modal.open{opacity:1;pointer-events:auto;}
+  .cv-modal-box{
+    width:100%;max-width:820px;height:100%;max-height:880px;
+    background:var(--surface);border:1px solid var(--border);
+    display:flex;flex-direction:column;position:relative;
+    transform:translateY(14px);transition:transform .3s var(--ease);
+  }
+  .cv-modal.open .cv-modal-box{transform:translateY(0);}
+  .cv-modal-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 18px;border-bottom:1px solid var(--border);flex:none;
+  }
+  .cv-modal-head .t{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.08em;color:var(--text-dim);text-transform:uppercase;}
+  .cv-modal-head .t span{color:var(--green);}
+  .cv-close{background:none;border:1px solid var(--border);color:var(--text-dim);width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s,color .2s;}
+  .cv-close:hover{border-color:var(--cyan);color:var(--cyan);}
+  .cv-close svg{width:15px;height:15px;}
+  .cv-modal-frame-wrap{flex:1;position:relative;background:#20242b;}
+  .cv-modal-frame-wrap iframe{width:100%;height:100%;border:none;}
+  .cv-modal-note{
+    padding:10px 18px;border-top:1px solid var(--border);flex:none;
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-faint);
+    display:flex;align-items:center;gap:8px;
+  }
 </style>
 </head>
 <body>
 
 <header id="siteHeader">
   <div class="wrap nav">
-    <a href="#" class="logo"><span class="dot"></span>AK<span class="coord">/ chuka, kenya</span></a>
+    <a href="#" class="logo"><span class="dot"></span>AK<span class="coord">/ nairobi, kenya</span></a>
     <nav class="nav-links">
       <a href="#about">About</a>
       <a href="#skills">Skills</a>
@@ -297,7 +329,7 @@
       <a href="#contact">Contact</a>
     </nav>
     <div class="nav-cta">
-      <a href="#" class="btn btn-outline">Download CV</a>
+      <button class="btn btn-outline" id="navCvBtn" type="button">View CV</button>
       <button class="burger" id="burgerBtn" aria-label="Open menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
@@ -312,7 +344,8 @@
   <a href="#experience">Experience</a>
   <a href="#education">Education</a>
   <a href="#contact">Contact</a>
-  <div class="coord mono">0.335° S, 37.644° E — CHUKA, KENYA</div>
+  <button class="mono" id="mobileCvBtn" type="button" style="align-self:flex-start;background:none;border:1px solid var(--border);color:var(--text);padding:12px 20px;font-size:15px;cursor:pointer;">View CV</button>
+  <div class="coord mono">1.286° S, 36.817° E — NAIROBI, KENYA</div>
 </div>
 
 <!-- ================= HERO ================= -->
@@ -344,7 +377,7 @@
         View Projects
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
-      <a href="#" class="btn btn-outline">Download CV</a>
+      <button class="btn btn-outline" id="heroCvBtn" type="button">View CV</button>
       <a href="#contact" class="btn btn-ghost">Contact Me →</a>
     </div>
   </div>
@@ -371,20 +404,21 @@
           them in Python and R, mapping them in QGIS, and shipping the result as a model, a dashboard, or a research finding.
         </p>
         <p>
-          He's currently based in Chuka, Kenya, contributing to applied data science projects through the Center for
-          Data Analytics at Chuka University, alongside geospatial fieldwork with the Kenya Forest Service and the
-          university's Geography Department.
+          He's based in Nairobi, Kenya, and built that range through Chuka University — contributing to applied data
+          science projects at the Center for Data Analytics, alongside geospatial fieldwork with the Kenya Forest
+          Service and field research with the university's Geography Department.
         </p>
       </div>
       <div class="attr-panel geo-frame reveal">
         <span class="gf-a"></span><span class="gf-b"></span>
         <div class="panel-title">feature.attributes<span class="live">active</span></div>
-        <div class="attr-row"><span class="k mono">location</span><span class="v">Chuka, Kenya</span></div>
+        <div class="attr-row"><span class="k mono">location</span><span class="v">Nairobi, Kenya</span></div>
         <div class="attr-row"><span class="k mono">focus</span><span class="v">Data Science + GIS</span></div>
         <div class="attr-row"><span class="k mono">base_degree</span><span class="v">Kiswahili &amp; Geography</span></div>
         <div class="attr-row"><span class="k mono">certification</span><span class="v">Professional Data Science</span></div>
         <div class="attr-row"><span class="k mono">core_stack</span><span class="v">Python · R · QGIS · SQL</span></div>
         <div class="attr-row"><span class="k mono">domain</span><span class="v">ML &amp; Geospatial Analysis</span></div>
+        <div class="attr-row"><span class="k mono">languages</span><span class="v">English · Kiswahili</span></div>
       </div>
     </div>
   </div>
@@ -433,7 +467,8 @@
       <div class="skills-grid">
         <div class="skill-card" style="--lvl:84%"><div class="top-row"><span class="name">Data Visualization</span><span class="idx mono">10</span></div><div class="meter"><i></i></div><div class="desc">Turning results into charts people actually read.</div></div>
         <div class="skill-card" style="--lvl:83%"><div class="top-row"><span class="name">R Shiny</span><span class="idx mono">11</span></div><div class="meter"><i></i></div><div class="desc">Interactive dashboards built and deployed for users.</div></div>
-        <div class="skill-card" style="--lvl:75%"><div class="top-row"><span class="name">Power BI</span><span class="idx mono">12</span></div><div class="meter"><i></i></div><div class="desc">Business-facing reporting and data storytelling.</div></div>
+        <div class="skill-card" style="--lvl:78%"><div class="top-row"><span class="name">ggplot2</span><span class="idx mono">12</span></div><div class="meter"><i></i></div><div class="desc">Statistical graphics for exploratory and final visuals.</div></div>
+        <div class="skill-card" style="--lvl:75%"><div class="top-row"><span class="name">Power BI</span><span class="idx mono">13</span></div><div class="meter"><i></i></div><div class="desc">Business-facing reporting and data storytelling.</div></div>
       </div>
     </div>
   </div>
@@ -475,9 +510,9 @@
         <span class="gf-a"></span><span class="gf-b"></span>
         <div class="field">Dashboard · Deployed</div>
         <h3>Machine Learning Dashboards</h3>
-        <p>Interactive dashboards built with R Shiny to surface model outputs and datasets to non-technical users, deployed and maintained for ongoing use.</p>
+        <p>Interactive dashboards built with R Shiny to surface model outputs — including the hypertension and breast cancer models — to non-technical users, using real medical data from trusted sources. Enhanced with AI-assisted result interpretation to make outputs easier to read, and deployed for ongoing use.</p>
         <div class="chips">
-          <span class="chip">R</span><span class="chip">R Shiny</span><span class="chip">Deployment</span>
+          <span class="chip">R</span><span class="chip">R Shiny</span><span class="chip">ggplot2</span><span class="chip">Deployment</span>
         </div>
       </div>
 
@@ -518,7 +553,7 @@
         <div class="date mono">2026</div>
         <h3>Data Science Projects</h3>
         <div class="org">Center for Data Analytics (CDAM), Chuka University</div>
-        <p class="body">Contributing to applied data science projects — building models, dashboards, and analysis pipelines for real datasets within the university's data analytics center.</p>
+        <p class="body">Deploying machine learning models with feature engineering, and delivering capstone projects that build data pipelines end-to-end — sourcing large, messy datasets from various databases via SQL through to exploratory analysis.</p>
       </div>
       <div class="t-item reveal">
         <div class="date mono">2025</div>
@@ -574,14 +609,18 @@
     </div>
     <div class="contact-grid">
       <div class="reveal">
-        <a href="mailto:alex.kinyua@example.com" class="contact-item">
+        <a href="mailto:akinyua427@gmail.com" class="contact-item">
           <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg></span>
-          <span><span class="lbl mono">Email</span><span class="val">alex.kinyua@example.com</span></span>
+          <span><span class="lbl mono">Email</span><span class="val">akinyua427@gmail.com</span></span>
         </a>
-        <a href="tel:+254700000000" class="contact-item">
+        <a href="tel:+254711325183" class="contact-item">
           <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.5 2.1L8 9.7a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2z"/></svg></span>
-          <span><span class="lbl mono">Phone</span><span class="val">+254 7XX XXX XXX</span></span>
+          <span><span class="lbl mono">Phone</span><span class="val">+254 711 325 183</span></span>
         </a>
+        <div class="contact-item" style="border-bottom:none;">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M2.5 9h19M2.5 15h19M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+          <span><span class="lbl mono">Location</span><span class="val">Nairobi, Kenya</span></span>
+        </div>
       </div>
       <div class="reveal">
         <div class="attr-panel geo-frame" style="margin-bottom:0;">
@@ -598,6 +637,7 @@
               GitHub
             </a>
           </div>
+          <p style="color:var(--text-faint);font-size:12px;margin-top:18px;">Academic references available on request.</p>
         </div>
       </div>
     </div>
@@ -607,9 +647,22 @@
 <footer>
   <div class="wrap footer-row">
     <span>© 2026 Alex Kinyua — Data Science &amp; Geospatial Analysis</span>
-    <span>0.335° S, 37.644° E — Chuka, Kenya</span>
+    <span>1.286° S, 36.817° E — Nairobi, Kenya</span>
   </div>
 </footer>
+
+<div class="cv-modal" id="cvModal" aria-hidden="true">
+  <div class="cv-modal-box">
+    <div class="cv-modal-head">
+      <div class="t">alex_kinyua_cv.pdf <span>· view only</span></div>
+      <button class="cv-close" id="cvCloseBtn" aria-label="Close" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="cv-modal-frame-wrap" id="cvFrameWrap"></div>
+    <div class="cv-modal-note">Displayed for viewing only — for a copy, reach out via <span style="color:var(--text-dim);">akinyua427@gmail.com</span>.</div>
+  </div>
+</div>
 
 <script>
   // header scroll state
@@ -629,6 +682,37 @@
     entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in-view'); });
   }, { threshold: 0.15 });
   document.querySelectorAll('.reveal, .skill-card').forEach(el => io.observe(el));
+
+  // ---- CV modal (view-only) ----
+  const cvModal = document.getElementById('cvModal');
+  const cvFrameWrap = document.getElementById('cvFrameWrap');
+  const CV_SRC = 'alex-kinyua-cv.pdf#toolbar=0&navpanes=0&scrollbar=1&view=FitH';
+
+  function openCv(){
+    if(!cvFrameWrap.querySelector('iframe')){
+      const f = document.createElement('iframe');
+      f.src = CV_SRC;
+      f.title = 'Alex Kinyua — CV (view only)';
+      cvFrameWrap.appendChild(f);
+    }
+    cvModal.classList.add('open');
+    cvModal.setAttribute('aria-hidden','false');
+    document.body.style.overflow = 'hidden';
+    menu.classList.remove('open');
+  }
+  function closeCv(){
+    cvModal.classList.remove('open');
+    cvModal.setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+  }
+  ['navCvBtn','heroCvBtn','mobileCvBtn'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('click', openCv);
+  });
+  document.getElementById('cvCloseBtn').addEventListener('click', closeCv);
+  cvModal.addEventListener('click', (e) => { if(e.target === cvModal) closeCv(); });
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeCv(); });
+  cvModal.addEventListener('contextmenu', (e) => e.preventDefault());
 </script>
 
 </body>
